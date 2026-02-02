@@ -86,6 +86,8 @@ export interface Settings {
 	autocompleteMaxVisible?: number; // Max visible items in autocomplete dropdown (default: 5)
 	showHardwareCursor?: boolean; // Show terminal cursor while still positioning it for IME
 	markdown?: MarkdownSettings;
+	persistModelChanges?: boolean; // default: true - persist model changes to settings file
+	persistThinkingChanges?: boolean; // default: true - persist thinking level changes to settings file
 }
 
 /** Deep merge settings: project/overrides take precedence, nested objects merge recursively */
@@ -351,23 +353,36 @@ export class SettingsManager {
 	}
 
 	setDefaultProvider(provider: string): void {
-		this.globalSettings.defaultProvider = provider;
-		this.markModified("defaultProvider");
-		this.save();
+		if (this.getPersistModelChanges()) {
+			this.globalSettings.defaultProvider = provider;
+			this.markModified("defaultProvider");
+			this.save();
+		} else {
+			this.settings.defaultProvider = provider;
+		}
 	}
 
 	setDefaultModel(modelId: string): void {
-		this.globalSettings.defaultModel = modelId;
-		this.markModified("defaultModel");
-		this.save();
+		if (this.getPersistModelChanges()) {
+			this.globalSettings.defaultModel = modelId;
+			this.markModified("defaultModel");
+			this.save();
+		} else {
+			this.settings.defaultModel = modelId;
+		}
 	}
 
 	setDefaultModelAndProvider(provider: string, modelId: string): void {
-		this.globalSettings.defaultProvider = provider;
-		this.globalSettings.defaultModel = modelId;
-		this.markModified("defaultProvider");
-		this.markModified("defaultModel");
-		this.save();
+		if (this.getPersistModelChanges()) {
+			this.globalSettings.defaultProvider = provider;
+			this.globalSettings.defaultModel = modelId;
+			this.markModified("defaultProvider");
+			this.markModified("defaultModel");
+			this.save();
+		} else {
+			this.settings.defaultProvider = provider;
+			this.settings.defaultModel = modelId;
+		}
 	}
 
 	getSteeringMode(): "all" | "one-at-a-time" {
@@ -405,9 +420,13 @@ export class SettingsManager {
 	}
 
 	setDefaultThinkingLevel(level: "off" | "minimal" | "low" | "medium" | "high" | "xhigh"): void {
-		this.globalSettings.defaultThinkingLevel = level;
-		this.markModified("defaultThinkingLevel");
-		this.save();
+		if (this.getPersistThinkingChanges()) {
+			this.globalSettings.defaultThinkingLevel = level;
+			this.markModified("defaultThinkingLevel");
+			this.save();
+		} else {
+			this.settings.defaultThinkingLevel = level;
+		}
 	}
 
 	getCompactionEnabled(): boolean {
@@ -724,5 +743,13 @@ export class SettingsManager {
 
 	getCodeBlockIndent(): string {
 		return this.settings.markdown?.codeBlockIndent ?? "  ";
+	}
+
+	getPersistModelChanges(): boolean {
+		return this.settings.persistModelChanges ?? true;
+	}
+
+	getPersistThinkingChanges(): boolean {
+		return this.settings.persistThinkingChanges ?? true;
 	}
 }

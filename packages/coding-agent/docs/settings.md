@@ -20,6 +20,8 @@ Edit directly or use `/settings` for common options.
 | `defaultThinkingLevel` | string | - | `"off"`, `"minimal"`, `"low"`, `"medium"`, `"high"`, `"xhigh"` |
 | `hideThinkingBlock` | boolean | `false` | Hide thinking blocks in output |
 | `thinkingBudgets` | object | - | Custom token budgets per thinking level |
+| `persistModelChanges` | boolean | `true` | Persist model changes to settings file |
+| `persistThinkingChanges` | boolean | `true` | Persist thinking level changes to settings file |
 
 #### thinkingBudgets
 
