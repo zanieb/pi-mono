@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Kitty key release events leaking to shell when suspending with Ctrl+Z by draining stdin before stop
+
 ## [0.51.3] - 2026-02-03
 
 ### New Features

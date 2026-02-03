@@ -2559,12 +2559,16 @@ export class InteractiveMode {
 		await this.shutdown();
 	}
 
-	private handleCtrlZ(): void {
+	private async handleCtrlZ(): Promise<void> {
 		// Set up handler to restore TUI when resumed
 		process.once("SIGCONT", () => {
 			this.ui.start();
 			this.ui.requestRender(true);
 		});
+
+		// Drain any in-flight Kitty key release events before stopping.
+		// This prevents escape sequences from leaking to the shell when suspended.
+		await this.ui.terminal.drainInput(1000);
 
 		// Stop the TUI (restore terminal to normal mode)
 		this.ui.stop();
