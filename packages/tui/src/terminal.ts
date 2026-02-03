@@ -68,8 +68,12 @@ export class ProcessTerminal implements Terminal {
 
 		// Save previous state and enable raw mode
 		this.wasRaw = process.stdin.isRaw || false;
-		if (process.stdin.setRawMode) {
-			process.stdin.setRawMode(true);
+		if (process.stdin.setRawMode && process.stdin.isTTY) {
+			try {
+				process.stdin.setRawMode(true);
+			} catch {
+				// Ignore TTY errors (e.g. terminal closed while running)
+			}
 		}
 		process.stdin.setEncoding("utf8");
 		process.stdin.resume();
@@ -226,8 +230,12 @@ export class ProcessTerminal implements Terminal {
 		process.stdin.pause();
 
 		// Restore raw mode state
-		if (process.stdin.setRawMode) {
-			process.stdin.setRawMode(this.wasRaw);
+		if (process.stdin.setRawMode && process.stdin.isTTY) {
+			try {
+				process.stdin.setRawMode(this.wasRaw);
+			} catch {
+				// Ignore TTY errors (e.g. terminal closed while running)
+			}
 		}
 	}
 
