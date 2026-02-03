@@ -13,6 +13,9 @@ BINARY_NAME="pi"
 
 cd "$PKG_DIR"
 
+# Get commit hash for version suffix
+COMMIT_HASH=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+
 echo "Building TypeScript..."
 npm run build
 
@@ -47,8 +50,8 @@ for platform in "${!TARGETS[@]}"; do
     # Copy assets next to binary (required for Bun binary asset resolution)
     # The binary uses dirname(process.execPath) to find assets
     
-    # Package info
-    cp package.json "$install_dir/"
+    # Package info (with commit hash in version)
+    sed "s/\"version\": \"\([^\"]*\)\"/\"version\": \"\1+$COMMIT_HASH\"/" package.json > "$install_dir/package.json"
     cp README.md "$install_dir/"
     cp CHANGELOG.md "$install_dir/"
     
