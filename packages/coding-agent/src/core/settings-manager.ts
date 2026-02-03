@@ -497,7 +497,7 @@ export class SettingsManager {
 	}
 
 	getShellPath(): string | undefined {
-		return this.settings.shellPath;
+		return this.settings.shellPath ?? process.env.PI_SHELL_PATH;
 	}
 
 	setShellPath(path: string | undefined): void {
