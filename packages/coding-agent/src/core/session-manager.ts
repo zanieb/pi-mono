@@ -794,12 +794,13 @@ export class SessionManager {
 		const hasAssistant = this.fileEntries.some((e) => e.type === "message" && e.message.role === "assistant");
 		if (!hasAssistant) return;
 
+		// Ensure parent directory exists before any write
+		const dir = dirname(this.sessionFile);
+		if (!existsSync(dir)) {
+			mkdirSync(dir, { recursive: true });
+		}
+
 		if (!this.flushed) {
-			// Ensure parent directory exists before first write
-			const dir = dirname(this.sessionFile);
-			if (!existsSync(dir)) {
-				mkdirSync(dir, { recursive: true });
-			}
 			for (const e of this.fileEntries) {
 				appendFileSync(this.sessionFile, `${JSON.stringify(e)}\n`);
 			}
