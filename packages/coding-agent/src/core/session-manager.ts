@@ -14,7 +14,7 @@ import {
 	writeFileSync,
 } from "fs";
 import { readdir, readFile, stat } from "fs/promises";
-import { join, resolve } from "path";
+import { dirname, join, resolve } from "path";
 import { getAgentDir as getDefaultAgentDir, getSessionsDir } from "../config.js";
 import {
 	type BashExecutionMessage,
@@ -795,6 +795,11 @@ export class SessionManager {
 		if (!hasAssistant) return;
 
 		if (!this.flushed) {
+			// Ensure parent directory exists before first write
+			const dir = dirname(this.sessionFile);
+			if (!existsSync(dir)) {
+				mkdirSync(dir, { recursive: true });
+			}
 			for (const e of this.fileEntries) {
 				appendFileSync(this.sessionFile, `${JSON.stringify(e)}\n`);
 			}
